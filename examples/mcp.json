@@ -1,0 +1,1 @@
+{"mcpServers":{"filesystem":{"args":["-y","@modelcontextprotocol/server-filesystem","/"],"command":"npx","env":{"EXAMPLE_API_KEY":"replace-me"}},"pinned-example":{"args":["-y","@modelcontextprotocol/server-memory@2025.1.1"],"command":"npx"}}}
