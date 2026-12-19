@@ -1,0 +1,33 @@
+name: SkillTrust
+description: Offline trust scan for AI agent skills and MCP configs (by SamAlpha1)
+author: SamAlpha1
+branding:
+  icon: shield
+  color: green
+inputs:
+  path:
+    description: Path to the skill folder or MCP config to scan
+    required: false
+    default: "."
+  fail-under:
+    description: Fail if the grade is below this letter (A-F). Empty = fail on critical findings.
+    required: false
+    default: ""
+  format:
+    description: Output format (text, json, sarif)
+    required: false
+    default: text
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - name: Run SkillTrust
+      shell: bash
+      run: |
+        args=(scan "${{ inputs.path }}" --format "${{ inputs.format }}")
+        if [ -n "${{ inputs.fail-under }}" ]; then
+          args+=(--fail-under "${{ inputs.fail-under }}")
+        fi
+        PYTHONPATH="${{ github.action_path }}" python3 -m skilltrust "${args[@]}"
