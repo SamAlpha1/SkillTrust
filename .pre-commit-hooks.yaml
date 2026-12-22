@@ -1,0 +1,7 @@
+- id: skilltrust
+  name: SkillTrust scan
+  description: Offline trust scan for agent skills and MCP configs — fails on critical findings.
+  entry: skilltrust scan .
+  language: python
+  pass_filenames: false
+  always_run: true

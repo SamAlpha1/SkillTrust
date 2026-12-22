@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "skilltrust"
-version = "0.1.0"
+version = "0.2.0"
 description = "Offline, deterministic trust scanner for AI agent skills and MCP server configs — scan before you install."
 readme = "README.md"
 requires-python = ">=3.10"

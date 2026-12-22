@@ -92,5 +92,12 @@ class SkillTrustTests(unittest.TestCase):
         self.assertEqual(main(["scan", str(self.root / "skill"), "--fail-under", "A"]), 1)
 
 
+    def test_pre_commit_hook_definition(self) -> None:
+        hook = (Path(__file__).resolve().parents[1] / ".pre-commit-hooks.yaml").read_text()
+        self.assertIn("id: skilltrust", hook)
+        self.assertIn("entry: skilltrust scan .", hook)
+        self.assertIn("pass_filenames: false", hook)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -86,6 +86,22 @@ skilltrust verify ./skill   # fails if any file changed, was added, or was remov
     fail-under: B
 ```
 
+## Pre-commit hook
+
+Catch a risky skill or MCP config before it ever lands in your repo:
+
+```yaml
+# .pre-commit-config.yaml
+repos:
+  - repo: https://github.com/SamAlpha1/SkillTrust
+    rev: v0.2.0
+    hooks:
+      - id: skilltrust
+        args: [--fail-under, B]   # optional: stricter than the critical-only default
+```
+
+The hook scans the repository root offline and blocks the commit on critical findings (or below your `--fail-under` grade).
+
 ## Why offline and deterministic?
 
 Cloud scanners need your code, an account and an API key — and an LLM judge gives a different answer on Tuesday. SkillTrust is pure Python stdlib, makes **zero network calls**, and every rule is inspectable in [`skilltrust/checks.py`](skilltrust/checks.py). It is a fast first gate, not a replacement for reading what you install: pair it with human review for anything that touches credentials.
@@ -95,7 +111,7 @@ Cloud scanners need your code, an account and an API key — and an LLM judge gi
 - [ ] More MCP transports and config dialects
 - [ ] Typosquat detection for popular skill/MCP package names
 - [ ] Baseline file for accepted findings
-- [ ] Pre-commit hook
+- [x] Pre-commit hook
 
 ## Author
 
