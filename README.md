@@ -80,7 +80,7 @@ skilltrust verify ./skill   # fails if any file changed, was added, or was remov
 ## GitHub Action
 
 ```yaml
-- uses: SamAlpha1/SkillTrust@v1
+- uses: SamAlpha1/SkillTrust@v0.2.0
   with:
     path: ./my-skill
     fail-under: B
