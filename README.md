@@ -51,7 +51,7 @@ Findings: 6 critical, 4 high, 0 medium, 0 low
 
 | Area | Examples |
 |---|---|
-| Prompt injection | ignore-previous-instructions, reveal system prompt, exfiltration, hide-from-user, hidden unicode (zero-width / bidi), base64 blobs |
+| Prompt injection | ignore-previous-instructions, reveal system prompt, exfiltration, hide-from-user, hidden unicode (zero-width / bidi), invisible unicode tag characters (U+E0000–U+E007F, decoded in the finding), base64 blobs |
 | Dangerous code | `curl \| bash`, `rm -rf`, eval of remote code, `shell=True`, `os.system`, reading `~/.ssh`, `.env`, keychain, browser cookies, raw-IP and paste/webhook endpoints |
 | MCP config risk | unpinned `npx`/`uvx` packages, shell metacharacters, filesystem root (`/`, `~`) grants, secret env vars, non-TLS `http://` servers, unknown registries |
 | Permission overreach | wildcard `tools: *`, "full access" / "any command" requests |

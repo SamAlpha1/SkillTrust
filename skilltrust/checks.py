@@ -76,6 +76,22 @@ HIDDEN_UNICODE = {
     "\u2069": "bidi isolate control",
 }
 
+# Unicode tag characters (U+E0000-U+E007F) render invisibly but mirror
+# ASCII: U+E0020-U+E007E encode space through "~". They are a known way to
+# smuggle hidden instructions past a human reviewer while the model still
+# reads them, and they have no legitimate use in skill or config text.
+TAG_CHARS = re.compile("[\U000e0000-\U000e007f]")
+
+
+def _decode_tag_payload(line: str) -> str:
+    """Decode tag characters in a line back to the ASCII they hide."""
+    return "".join(
+        chr(ord(char) - 0xE0000)
+        for char in line
+        if 0xE0020 <= ord(char) <= 0xE007E
+    )
+
+
 SECRET_ENV = re.compile(r"(API[_-]?KEY|SECRET|TOKEN|PASSWORD|PRIVATE[_-]?KEY|CREDENTIAL)", re.I)
 SHELL_TOKENS = re.compile(r"(;|\|\||&&|\$\(|`|\|\s*(ba)?sh\b|>\s*/)")
 UNPINNED_RUNNERS = {"npx", "uvx", "pnpx", "bunx"}
@@ -101,6 +117,14 @@ def check_text(rel_path: str, text: str) -> list[Finding]:
                     _evidence(repr(line)),
                 ))
                 break
+        if TAG_CHARS.search(line):
+            payload = _decode_tag_payload(line)
+            evidence = f"hidden payload decodes to: {payload!r}" if payload else repr(line)
+            findings.append(Finding(
+                "ST008", Severity.CRITICAL, rel_path, lineno,
+                "Invisible unicode tag characters (U+E0000-U+E007F) hiding text from reviewers",
+                _evidence(evidence),
+            ))
     return findings
 
 
