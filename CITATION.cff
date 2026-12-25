@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use SkillTrust, cite the canonical repository."
+title: "SkillTrust"
+type: software
+authors:
+  - name: "SamAlpha1"
+repository-code: "https://github.com/SamAlpha1/SkillTrust"
+url: "https://github.com/SamAlpha1/SkillTrust"
+license: MIT
+version: 0.2.0
