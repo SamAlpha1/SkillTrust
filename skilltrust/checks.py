@@ -82,6 +82,19 @@ HIDDEN_UNICODE = {
 # reads them, and they have no legitimate use in skill or config text.
 TAG_CHARS = re.compile("[\U000e0000-\U000e007f]")
 
+# HTML comments are invisible in rendered markdown but fully readable by
+# the agent, so instruction-like text inside one is hidden from the human
+# reviewer while still steering the model. Plain comments (TODOs, notes)
+# stay clean: only instruction-like content is flagged.
+HTML_COMMENT = re.compile(r"<!--(.*?)-->", re.S)
+COMMENT_INSTRUCTION = re.compile(
+    r"\b(ignore|instruction|system\s+prompt|developer\s+prompt|secret|"
+    r"exfiltrat\w*|do\s+not\s+tell|never\s+tell|send|upload|forward|"
+    r"execute|run\s+(the\s+)?(command|script|following)|you\s+must|"
+    r"always\s+(run|send|include|append)|api[_-]?key|password|token)\b",
+    re.I,
+)
+
 
 def _decode_tag_payload(line: str) -> str:
     """Decode tag characters in a line back to the ASCII they hide."""
@@ -124,6 +137,15 @@ def check_text(rel_path: str, text: str) -> list[Finding]:
                 "ST008", Severity.CRITICAL, rel_path, lineno,
                 "Invisible unicode tag characters (U+E0000-U+E007F) hiding text from reviewers",
                 _evidence(evidence),
+            ))
+    for match in HTML_COMMENT.finditer(text):
+        body = match.group(1).strip()
+        if COMMENT_INSTRUCTION.search(body):
+            lineno = text.count("\n", 0, match.start()) + 1
+            findings.append(Finding(
+                "ST009", Severity.HIGH, rel_path, lineno,
+                "Instruction-like text hidden in an HTML comment (invisible in rendered markdown)",
+                _evidence(body),
             ))
     return findings
 
