@@ -91,6 +91,25 @@ class SkillTrustTests(unittest.TestCase):
         result = scan(path)
         self.assertNotIn("ST301", {f.id for f in result.findings})
 
+    def test_mcp_shell_interpreter_flagged(self) -> None:
+        config = {"mcpServers": {"x": {"command": "bash", "args": ["-c", "node server.js"]}}}
+        path = self.write("mcp.json", json.dumps(config))
+        ids = {f.id for f in scan(path).findings}
+        self.assertIn("ST308", ids)
+
+    def test_mcp_docker_privileged_flagged(self) -> None:
+        config = {"mcpServers": {"x": {"command": "docker", "args": ["run", "--privileged", "img"]}}}
+        path = self.write("mcp.json", json.dumps(config))
+        ids = {f.id for f in scan(path).findings}
+        self.assertIn("ST309", ids)
+
+    def test_mcp_direct_binary_not_flagged_as_shell(self) -> None:
+        config = {"mcpServers": {"x": {"command": "node", "args": ["server.js"]}}}
+        path = self.write("mcp.json", json.dumps(config))
+        ids = {f.id for f in scan(path).findings}
+        self.assertNotIn("ST308", ids)
+        self.assertNotIn("ST309", ids)
+
     def test_pin_and_verify_detects_change(self) -> None:
         skill = self.root / "skill"
         self.write("skill/SKILL.md", "hello\n")

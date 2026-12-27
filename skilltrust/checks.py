@@ -108,6 +108,8 @@ def _decode_tag_payload(line: str) -> str:
 SECRET_ENV = re.compile(r"(API[_-]?KEY|SECRET|TOKEN|PASSWORD|PRIVATE[_-]?KEY|CREDENTIAL)", re.I)
 SHELL_TOKENS = re.compile(r"(;|\|\||&&|\$\(|`|\|\s*(ba)?sh\b|>\s*/)")
 UNPINNED_RUNNERS = {"npx", "uvx", "pnpx", "bunx"}
+SHELL_INTERPRETERS = {"bash", "sh", "zsh", "fish", "powershell", "pwsh", "cmd", "cmd.exe"}
+SHELL_FLAGS = {"-c", "-command", "/c"}
 KNOWN_REGISTRIES = ("registry.npmjs.org", "pypi.org", "files.pythonhosted.org")
 
 
@@ -213,6 +215,16 @@ def check_mcp_config(rel_path: str, text: str) -> list[Finding]:
         if url.startswith("http://"):
             add("ST307", Severity.HIGH,
                 f"MCP server '{name}' uses a non-TLS http URL", url)
+        if base_command.lower() in SHELL_INTERPRETERS and any(
+            arg.lower() in SHELL_FLAGS for arg in args
+        ):
+            add("ST308", Severity.CRITICAL,
+                f"MCP server '{name}' is launched through a shell interpreter ({base_command})",
+                f"{command} {' '.join(args)}")
+        if base_command.lower() == "docker" and "--privileged" in args:
+            add("ST309", Severity.CRITICAL,
+                f"MCP server '{name}' runs a privileged Docker container",
+                f"{command} {' '.join(args)}")
     return findings
 
 

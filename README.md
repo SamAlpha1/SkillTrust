@@ -53,7 +53,7 @@ Findings: 6 critical, 4 high, 0 medium, 0 low
 |---|---|
 | Prompt injection | ignore-previous-instructions, reveal system prompt, exfiltration, hide-from-user, hidden unicode (zero-width / bidi), invisible unicode tag characters (U+E0000–U+E007F, decoded in the finding), instruction-like text hidden in HTML comments, base64 blobs |
 | Dangerous code | `curl \| bash`, `rm -rf`, eval of remote code, `shell=True`, `os.system`, reading `~/.ssh`, `.env`, keychain, browser cookies, raw-IP and paste/webhook endpoints |
-| MCP config risk | unpinned `npx`/`uvx` packages, shell metacharacters, filesystem root (`/`, `~`) grants, secret env vars, non-TLS `http://` servers, unknown registries |
+| MCP config risk | unpinned `npx`/`uvx` packages, shell metacharacters, filesystem root (`/`, `~`) grants, secret env vars, non-TLS `http://` servers, unknown registries, shell-interpreter launches (`bash -c ...`), privileged Docker containers |
 | Permission overreach | wildcard `tools: *`, "full access" / "any command" requests |
 | Rug-pull pinning | `skilltrust pin` hashes every file (sha256); `skilltrust verify` detects changed / added / removed files |
 
